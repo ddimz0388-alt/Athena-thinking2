@@ -1,0 +1,791 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  /* Menggunakan Inter dengan fallback system-ui */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  -webkit-font-smoothing: antialiased; /* Membuat font lebih tajam di Mac/iOS */
+}
+/* Logo tetap di tengah layar */
+.logo-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column; /* ⬅️ INI KUNCI */
+  justify-content: center;
+  align-items: center;
+  margin-top: 100px;
+}
+.logo {
+  width: 120px;
+  height: auto;
+}
+
+/* Input box melayang responsif */
+.input-box {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  max-width: 500px;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 12px 50px 12px 15px; /* beri space di kanan untuk tombol */
+  border-radius: 999px;
+  border: none;
+  outline: none;
+  background: #222; /* input terlihat */
+  color: #fff;
+  font-size: 16px;
+  
+}
+
+/* Tombol di dalam input */
+.input-box button.send-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.input-box button.send-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: #ffffff;
+}
+
+.input-box button.send-btn {
+  padding: 0; /* hapus padding background */
+  border: none;
+  background-color: transparent; /* hilangkan background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.input-box button.send-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: #ffffff; /* panah putih */
+}
+.chat-area {
+  flex: 1;
+  width: 100%;
+  max-width: 800px;
+  padding: 20px;
+  padding-bottom: 70px; 
+  overflow-y: auto;
+
+scrollbar-gutter: stabile;
+
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bubble user */
+.message.user {
+  margin-left: auto;
+  margin-bottom: 12px;
+  max-width: 95%;
+  padding: 10px 14px;
+  background: #262629;
+  color: #fff;
+  border-radius: 16px 16px 4px 16px;
+  font-size: 16px;
+  line-height: 1.4;
+  width: fit-content;
+  font-weight: 900;
+}
+/* --- UPGRADE STRUKTUR PESAN AI --- */
+
+.message.ai {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 30px;
+
+  color: #ffffff;
+
+  font-size: 16px;
+  line-height: 1.75;
+
+  font-weight: 600; /* ← ini yang bikin lebih readable */
+  letter-spacing: -0.01em;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* --- PERMAINAN FONT JUDUL (H1, H2, H3) --- */
+/* Di Markdown, # adalah h1, ## adalah h2, dst */
+
+.message.ai h1, 
+.message.ai h2, 
+.message.ai h3 {
+  color: #ffffff; /* Judul harus putih terang */
+  font-weight: 700; /* Judul sangat tebal */
+  margin-top: 32px;
+  margin-bottom: 12px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.message.ai h1 { font-size: 24px; }
+.message.ai h2 { font-size: 20px; }
+.message.ai h3 { font-size: 18px; }
+
+/* --- STYLING LIST (Poin-poin agar rapi) --- */
+.message.ai ul, .message.ai ol {
+  margin: 16px 0;
+  padding-left: 20px;
+}
+
+.message.ai li {
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+/* Bold di dalam teks (Strong) */
+.message.ai strong {
+  color: #ffffff;
+  font-weight: 600; /* Sedikit lebih tebal dari teks biasa */
+}
+
+/* --- BLOCKQUOTE (Garis samping seperti di gambar referensi) --- */
+.message.ai blockquote {
+  margin: 20px 0;
+  padding: 8px 16px;
+  border-left: 3px solid #424242; /* Garis abu-abu tua */
+  background: rgba(255, 255, 255, 0.03); /* Background sangat tipis */
+  color: #ffffff;
+  font-style: italic;
+}
+
+/* --- FORMULA / MATH (LaTeX) --- */
+/* Jika kamu menggunakan KaTeX atau MathJax nanti */
+.message.ai .katex-display {
+  margin: 20px 0 !important;
+  font-size: 1.2em;
+}
+
+
+
+
+
+/* --- ANIMASI TYPING INDICATOR --- */
+.ai-typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 0;
+}
+
+.ai-typing .dot {
+  width: 6px;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.5); /* Warna titik abu transparan */
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+
+/* Delay animasi tiap titik supaya gantian */
+.ai-typing .dot:nth-child(1) { animation-delay: -0.32s; }
+.ai-typing .dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1.0); }
+}
+
+/* Pastikan container typing-nya mengikuti gaya bubble AI */
+#typingIndicator.message.ai {
+  background: transparent; /* Hilangkan background kalau cuma mau titik saja */
+  margin-bottom: 10px;
+}
+
+.input-box {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: calc(100% - 32px);
+  max-width: 560px;
+
+  padding: 6px;
+
+  background: rgba(25, 25, 25, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  border-radius: 999px;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* INPUT */
+.input-box input {
+  flex: 1;
+  height: 44px;
+
+  padding: 0 14px;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.input-box input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* SEND BUTTON */
+.input-box button.send-btn {
+  width: 40px;
+  height: 40px;
+
+  border-radius: 50%;
+  border: none;
+
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+/* ICON TETAP */
+.input-box button.send-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: #ffffff;
+}
+
+/* HOVER / ACTIVE */
+.input-box button.send-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.input-box button.send-btn:active {
+  transform: scale(0.92);
+}
+.logo-subtext {
+  font-weight: 700;
+}
+/* =========================
+   TABLE STYLE (CHATGPT LIKE)
+   ========================= */
+
+.chat-area table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.chat-area th,
+.chat-area td {
+  padding: 14px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Header */
+.chat-area th {
+  font-weight: 700;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+/* Body rows */
+.chat-area td {
+  color: rgba(255,255,255,0.85);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Hover effect (halus) */
+.chat-area tr:hover td {
+  background: rgba(255,255,255,0.03);
+  transition: background 0.2s ease;
+}
+
+/* Mobile scroll */
+.chat-area table {
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Scrollbar minimal */
+.chat-area table::-webkit-scrollbar {
+  height: 6px;
+}
+.chat-area table::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+}
+/* =========================
+   GLASS 3D CODE BLOCK
+   ========================= */
+
+.chat-area pre {
+  position: relative;
+
+  padding: 20px;
+  margin: 20px 0;
+
+  background: rgba(20, 20, 20, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border-radius: 18px;
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+
+  overflow-x: auto;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* subtle 3D hover */
+.chat-area pre:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 16px 40px rgba(0,0,0,0.65),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* code text */
+.chat-area code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #e8e8e8;
+}
+
+/* inline code tetap clean */
+.chat-area p code {
+  background: rgba(255,255,255,0.08);
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+/* =========================
+   CODE HEADER
+   ========================= */
+
+.chat-area pre {
+  padding-top: 50px;
+}
+
+.code-header {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.code-lang {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* =========================
+   COPY BUTTON - MINIMAL SMOOTH
+   ========================= */
+
+.copy-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.05);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  color: rgba(255,255,255,0.75);
+
+  transition: 
+    background 0.3s ease,
+    transform 0.25s cubic-bezier(.2,.8,.2,1),
+    opacity 0.2s ease;
+}
+
+/* Hover */
+.copy-btn:hover {
+  background: rgba(255,255,255,0.09);
+  transform: translateY(-1px);
+}
+
+/* Clicked animation */
+.copy-btn.copied {
+  transform: scale(1.08);
+  opacity: 0.85;
+}
+
+/* Smooth icon transition */
+.copy-btn svg {
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.copy-btn.copied svg {
+  transform: scale(0.9);
+  opacity: 0.8;
+}
+.chat-area pre {
+  position: relative;
+  overflow: hidden;
+}
+.copy-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 20;
+}
+.chat-area pre code {
+  display: block;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+/* =========================
+   USER BUBBLE - LIQUID GLASS
+   ========================= */
+
+.message.user {
+  margin-left: auto;
+  margin-bottom: 14px;
+
+  max-width: 70%;
+  width: fit-content;
+
+  padding: 12px 16px;
+
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 600;
+
+  border-radius: 22px 22px 8px 22px;
+
+  /* Liquid Glass Base */
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+  transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+              box-shadow 0.25s ease;
+}
+
+/* Subtle 3D hover desktop only */
+@media (hover: hover) {
+  .message.user:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 35px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+}
+.message.user {
+  margin-left: auto;
+  margin-right: 0;
+
+  max-width: 95%;
+  width: auto;
+}
+/* =========================
+   CHAT INPUT PRO VERSION
+   ========================= */
+
+.input-box {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: calc(100% - 24px);
+  max-width: 600px;
+
+  padding: 8px;
+
+  background: rgba(30, 30, 30, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border-radius: 28px;
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+
+  transition: all 0.2s ease;
+}
+.input-box textarea {
+  flex: 1;
+
+  min-height: 44px;
+  max-height: 180px;
+
+  resize: none;
+  overflow-y: auto;
+
+  padding: 10px 14px;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+
+  color: #fff;
+
+  scrollbar-width: none;
+}
+
+.input-box textarea::-webkit-scrollbar {
+  display: none;
+}
+
+.input-box textarea::placeholder {
+  color: rgba(255,255,255,0.45);
+}
+.input-box .send-btn {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  border: none;
+
+  background: rgba(255,255,255,0.12);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: 
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+
+.input-box .send-btn:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.input-box .send-btn:active {
+  transform: scale(0.9);
+}
+.input-box {
+  padding-right: 8px;
+}
+
+.input-box textarea {
+  padding-right: 56px;
+}
+/* =========================
+   INFO MODAL STYLE
+   ========================= */
+
+.info-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end; /* penting */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.info-modal.active {
+  visibility: visible;
+  opacity: 1;
+}
+
+.info-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+}
+
+.info-card {
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+
+  background: #000;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+
+  transform: translateY(100%);
+  transition: transform 0.35s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.info-images {
+  display: flex;
+}
+
+.info-images img {
+  width: 50%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.info-content {
+  padding: 24px;
+}
+
+.info-content h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+.info-content p {
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-bottom: 20px;
+}
+
+.info-content h3 {
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.info-content ul {
+  padding-left: 18px;
+  line-height: 1.6;
+}
+
+.info-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 50%;
+  border: none;
+
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-size: 18px;
+}
+.info-trigger {
+  position: relative;
+  cursor: pointer;
+  font-weight: 600;
+  border-bottom: 2px dotted rgba(255,255,255,0.6);
+  transition: all 0.2s ease;
+}
+
+.info-trigger:hover {
+  border-bottom-color: #00e0ff;
+  color: #00e0ff;
+}
+.booking-btn {
+  margin-top: 18px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+
+  color: #fff;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+  display: none;
+}
+
+.booking-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(0,0,0,0.45);
+}
+.info-modal.active .info-card {
+  transform: translateY(0);
+}

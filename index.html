@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Athena Training</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.contrib.auto-render.min.js"></script>
+
+  <!-- Marked -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- INFO MODAL -->
+  <div class="info-modal" id="infoModal">
+    <div class="info-overlay" id="infoOverlay"></div>
+    <div class="info-card">
+      <button class="info-close" id="infoClose">✕</button>
+      <div class="info-images">
+        <img src="" id="infoImg1">
+        <img src="" id="infoImg2">
+      </div>
+      <div class="info-content">
+        <h2 id="infoTitle"></h2>
+        <p id="infoDesc"></p>
+        <h3>Fakta kunci</h3>
+        <ul id="infoFacts"></ul>
+        <button id="bookingBtn" class="booking-btn">GoFly</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo-container" id="logo">
+    <img src="logo.png" alt="AI Logo" class="logo">
+    <p class="logo-subtext"></p>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area" id="chatArea"></div>
+
+  <!-- Typing Indicator -->
+  <div id="typingIndicator" class="message ai typing" style="display:none;">
+    <div class="ai-typing">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-box">
+    <textarea id="userInput" rows="1" placeholder="Ask anything..."></textarea>
+    <button onclick="sendMessage()" class="send-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="24" height="24" fill="#ffffff">
+        <path fill-rule="evenodd"
+          d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1m-.75 10.25a.75.75 0 0 0 1.5 0V6.56l1.22 1.22a.75.75 0 1 0 1.06-1.06l-2.5-2.5a.75.75 0 0 0-1.06 0l-2.5 2.5a.75.75 0 0 0 1.06 1.06l1.22-1.22z"
+          clip-rule="evenodd"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Script utama -->
+  <script src="script.js"></script>
+
+  <!-- Service Worker (Letakkan di akhir body) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
+
+</body>
+</html>
